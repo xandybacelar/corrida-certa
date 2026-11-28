@@ -14,7 +14,11 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - run: gradle assembleDebug
+      - name: Usar a mesma chave de assinatura em todo build (necessário para atualizar o app)
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+      - run: gradle assembleDebug -PbuildNumber=${{ github.run_number }}
         working-directory: CorridaCerta
       - name: Publicar APK na aba Releases
         env:
