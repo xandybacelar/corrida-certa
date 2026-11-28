@@ -1,5 +1,7 @@
 name: Build APK
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,7 +16,11 @@ jobs:
         with: { gradle-version: 8.7 }
       - run: gradle assembleDebug
         working-directory: CorridaCerta
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CorridaCerta-apk
-          path: CorridaCerta/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar APK na aba Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp CorridaCerta/app/build/outputs/apk/debug/app-debug.apk CorridaCerta.apk
+          gh release create "apk-${{ github.run_number }}" CorridaCerta.apk \
+            --title "Corrida Certa APK #${{ github.run_number }}" \
+            --notes "APK de teste (debug). Baixe CorridaCerta.apk e instale no celular."
