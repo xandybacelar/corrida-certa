@@ -18,6 +18,9 @@ jobs:
         run: |
           mkdir -p ~/.android
           cp debug.keystore ~/.android/debug.keystore
+      - name: Rodar os testes (leitura da oferta, decisao, meta do dia)
+        run: gradle testDebugUnitTest -PbuildNumber=${{ github.run_number }} --console=plain
+        working-directory: CorridaCerta
       - run: gradle assembleDebug -PbuildNumber=${{ github.run_number }}
         working-directory: CorridaCerta
       - name: Publicar APK na aba Releases
